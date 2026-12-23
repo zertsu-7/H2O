@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>H2O | Smart Water Monitoring</title>
+
+    <link rel="stylesheet" href="style.css" />
+    <script src="theme.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body>
+    <div class="background-glow glow-one"></div>
+    <div class="background-glow glow-two"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">H</div>
+        <div>
+          <h1>H2O</h1>
+          <p>SMART WATER MANAGEMENT</p>
+        </div>
+      </div>
+
+      <div class="connection-pill">
+        <span class="status-dot" id="connectionDot"></span>
+        <span id="connectionStatus">Connecting...</span>
+      </div>
+    </header>
+
+    <nav class="main-navigation">
+      <a href="index.html" class="nav-link active">Dashboard</a>
+      <a href="analytics.html" class="nav-link">Analytics</a>
+      <a href="history.html" class="nav-link">Event History</a>
+      <a href="system.html" class="nav-link">System</a>
+      <a href="calculators.html" class="nav-link">Calculators</a>
+    </nav>
+
+    <main class="dashboard">
+      <section class="welcome">
+        <div>
+          <p class="eyebrow">IOT WATER MONITORING SYSTEM</p>
+          <h2>Water Dashboard</h2>
+          <p class="subtitle">
+            Monitor your water levels and pump in real time.
+          </p>
+        </div>
+
+        <div class="live-indicator">
+          <span class="live-dot"></span>
+          LIVE MONITORING
+        </div>
+      </section>
+
+      <section class="panel calibration-panel" aria-live="polite">
+        <h3>Tank calibration</h3>
+        <p id="calibrationCurrent">Loading saved heights...</p>
+        <p>
+          <strong
+            >Are both the overhead tank and the sump completely empty?</strong
+          >
+        </p>
+        <div class="calibration-actions">
+          <button type="button" id="calibrateYes">
+            Yes, both are empty. Measure
+          </button>
+          <button type="button" id="calibrateNo">No</button>
+        </div>
+        <div id="manualHeights" class="calibration-actions" hidden>
+          <label
+            >Overhead tank height (cm)
+            <input type="number" id="manualTank" min="5" max="450" step="0.1" />
+          </label>
+          <label
+            >Sump height (cm)
+            <input type="number" id="manualSump" min="5" max="450" step="0.1" />
+          </label>
+          <button type="button" id="saveHeights">Save heights</button>
+        </div>
+        <p id="calibrationMessage"></p>
+      </section>
+
+      <section class="overview-grid">
+        <article class="panel tank-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">WATER STORAGE</p>
+              <h3>Overhead Tank</h3>
+            </div>
+            <span class="small-icon">01</span>
+          </div>
+
+          <div class="tank-area">
+            <div class="tank-graphic">
+              <div class="tank-lid"></div>
+
+              <div class="tank-body">
+                <div class="tank-water" id="overheadWater">
+                  <div class="wave wave-one"></div>
+                  <div class="wave wave-two"></div>
+                  <div class="water-shine"></div>
+                </div>
+
+                <div class="tank-measure measure-one"></div>
+                <div class="tank-measure measure-two"></div>
+                <div class="tank-measure measure-three"></div>
+              </div>
+
+              <div class="tank-base"></div>
+            </div>
+
+            <div class="tank-reading">
+              <div class="gauge" id="overheadGauge">
+                <div class="gauge-inner">
+                  <strong id="overheadLevel">--%</strong>
+                  <span>FILLED</span>
+                </div>
+              </div>
+
+              <div class="reading-caption">
+                <span class="mini-dot blue"></span>
+                <span id="overheadLabel">Waiting for data</span>
+              </div>
+            </div>
+          </div>
+
+          <p id="overheadHeightInfo">Height: --</p>
+
+          <div class="panel-footer">
+            <span>Overhead tank level</span>
+            <strong id="overheadState">--</strong>
+          </div>
+        </article>
+
+        <article class="panel tank-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">WATER SOURCE</p>
+              <h3>Underground Sump</h3>
+            </div>
+            <span class="small-icon">02</span>
+          </div>
+
+          <div class="tank-area">
+            <div class="tank-graphic">
+              <div class="tank-lid"></div>
+
+              <div class="tank-body">
+                <div class="tank-water" id="sumpWater">
+                  <div class="wave wave-one"></div>
+                  <div class="wave wave-two"></div>
+                  <div class="water-shine"></div>
+                </div>
+
+                <div class="tank-measure measure-one"></div>
+                <div class="tank-measure measure-two"></div>
+                <div class="tank-measure measure-three"></div>
+              </div>
+
+              <div class="tank-base"></div>
+            </div>
+
+            <div class="tank-reading">
+              <div class="gauge" id="sumpGauge">
+                <div class="gauge-inner">
+                  <strong id="sumpLevel">--%</strong>
+                  <span>FILLED</span>
+                </div>
+              </div>
+
+              <div class="reading-caption">
+                <span class="mini-dot blue"></span>
+                <span id="sumpLabel">Waiting for data</span>
+              </div>
+            </div>
+          </div>
+
+          <p id="sumpHeightInfo">Height: --</p>
+
+          <div class="panel-footer">
+            <span>Sump water level</span>
+            <strong id="sumpState">--</strong>
+          </div>
+        </article>
+
+        <article class="panel pump-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">AUTOMATION</p>
+              <h3>Water Pump</h3>
+            </div>
+            <span class="small-icon">03</span>
+          </div>
+
+          <div class="pump-visual" id="pumpVisual">
+            <div class="pipe pipe-left"></div>
+            <div class="pipe pipe-right"></div>
+
+            <div class="pump-ring">
+              <div class="pump-icon" id="pumpIcon">
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                  <circle cx="60" cy="60" r="43" class="pump-circle" />
+
+                  <path
+                    d="M37 48 H77 Q88 48 88 60 Q88 72 77 72 H37 Z"
+                    class="pump-body"
+                  />
+
+                  <path d="M48 48 V36 H69 V48" class="pump-body" />
+                  <path d="M48 72 V83 H69 V72" class="pump-body" />
+                  <path d="M88 60 H101" class="pump-body" />
+
+                  <circle cx="59" cy="60" r="11" class="pump-center" />
+
+                  <path d="M59 49 V71 M48 60 H70" class="pump-cross" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="pump-status">
+            <span class="status-dot" id="pumpDot"></span>
+            <strong id="pumpStatus">WAITING</strong>
+          </div>
+
+          <p class="pump-description" id="pumpDescription">
+            Waiting for pump information
+          </p>
+
+          <div class="pump-footer">
+            <span>Operating mode</span>
+            <strong>AUTOMATIC</strong>
+          </div>
+        </article>
+      </section>
+
+      <section class="panel system-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">SYSTEM HEALTH</p>
+            <h3>Live System Status</h3>
+          </div>
+
+          <span class="small-icon">04</span>
+        </div>
+
+        <div class="status-grid">
+          <div class="status-item">
+            <div class="status-symbol">ESP</div>
+            <div>
+              <span>ESP32 Connection</span>
+              <strong id="espStatus">Checking...</strong>
+            </div>
+          </div>
+
+          <div class="status-item">
+            <div class="status-symbol">SNS</div>
+            <div>
+              <span>Sensor Data</span>
+              <strong id="sensorStatus">Checking...</strong>
+            </div>
+          </div>
+
+          <div class="status-item">
+            <div class="status-symbol">PMP</div>
+            <div>
+              <span>Pump Status</span>
+              <strong id="pumpHealth">Checking...</strong>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 20px; text-align: right">
+          <a href="system.html" class="dashboard-page-link">
+            View System Diagnostics →
+          </a>
+        </div>
+      </section>
+
+      <section class="panel alert-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">SYSTEM ALERTS</p>
+            <h3>Water System Alerts</h3>
+          </div>
+
+          <span class="small-icon">05</span>
+        </div>
+
+        <div class="alert-message" id="alertMessage">
+          <span class="alert-symbol" id="alertSymbol">i</span>
+
+          <div>
+            <strong id="alertTitle">Waiting for system data</strong>
+            <p id="alertDescription">Alerts will appear here.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel quick-access-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">EXPLORE YOUR SYSTEM</p>
+            <h3>Quick Access</h3>
+          </div>
+
+          <span class="small-icon">06</span>
+        </div>
+
+        <div class="quick-access-grid">
+          <a href="analytics.html" class="quick-access-card">
+            <span class="quick-access-symbol">01</span>
+            <div>
+              <strong>System Analytics</strong>
+              <p>Water trends and pump performance</p>
+            </div>
+            <span class="quick-access-arrow">→</span>
+          </a>
+
+          <a href="history.html" class="quick-access-card">
+            <span class="quick-access-symbol">02</span>
+            <div>
+              <strong>Event History</strong>
+              <p>View recorded system activities</p>
+            </div>
+            <span class="quick-access-arrow">→</span>
+          </a>
+
+          <a href="calculators.html" class="quick-access-card">
+            <span class="quick-access-symbol">03</span>
+            <div>
+              <strong>Engineering Calculators</strong>
+              <p>Calculate tank area and water flow rate</p>
+            </div>
+            <span class="quick-access-arrow">→</span>
+          </a>
+
+          <a href="system.html" class="quick-access-card">
+            <span class="quick-access-symbol">04</span>
+            <div>
+              <strong>System Diagnostics</strong>
+              <p>Inspect controller, sensors and database</p>
+            </div>
+            <span class="quick-access-arrow">→</span>
+          </a>
+        </div>
+      </section>
+
+      <footer class="dashboard-footer">
+        <span>H2O SMART WATER MANAGEMENT SYSTEM</span>
+        <span>Last updated: <strong id="lastUpdated">--</strong></span>
+      </footer>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+    <script src="system_events.js"></script>
+    <script src="calibration.js"></script>
+  </body>
+</html>

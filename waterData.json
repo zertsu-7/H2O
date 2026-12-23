@@ -1,0 +1,7 @@
+{
+  "overheadLevel": 50,
+  "sumpLevel": 80,
+  "pumpStatus": false,
+  "sensorStatus": "OK",
+  "alertActive": false
+}

@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>H2O | Analytics</title>
+
+    <link rel="stylesheet" href="style.css" />
+    <script src="theme.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body>
+    <div class="background-glow glow-one"></div>
+    <div class="background-glow glow-two"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">H</div>
+        <div>
+          <h1>H2O</h1>
+          <p>SMART WATER MANAGEMENT</p>
+        </div>
+      </div>
+
+      <div class="connection-pill">
+        <span class="status-dot" id="connectionDot"></span>
+        <span id="connectionStatus">Connecting...</span>
+      </div>
+    </header>
+
+    <nav class="main-navigation">
+      <a href="index.html" class="nav-link">Dashboard</a>
+      <a href="analytics.html" class="nav-link active">Analytics</a>
+      <a href="history.html" class="nav-link">Event History</a>
+      <a href="system.html" class="nav-link">System</a>
+      <a href="calculators.html" class="nav-link">Calculators</a>
+    </nav>
+
+    <main class="dashboard">
+      <section class="welcome">
+        <div>
+          <p class="eyebrow">WATER SYSTEM PERFORMANCE</p>
+          <h2>Analytics Dashboard</h2>
+          <p class="subtitle">
+            Analyse water levels, pump activity and system performance.
+          </p>
+        </div>
+
+        <div class="live-indicator">
+          <span class="live-dot"></span>
+          LIVE ANALYTICS
+        </div>
+      </section>
+
+      <section class="panel analytics-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">DATA ANALYSIS</p>
+            <h3>Analytics Overview</h3>
+          </div>
+          <span class="small-icon">DATA</span>
+        </div>
+
+        <div class="analytics-toolbar">
+          <div>
+            <label class="analytics-label" for="analyticsPeriod">
+              Select time period
+            </label>
+
+            <select class="analytics-select" id="analyticsPeriod">
+              <option value="today">Today</option>
+              <option value="7">Last 7 Days</option>
+              <option value="30">Last 30 Days</option>
+              <option value="90">Last 90 Days</option>
+            </select>
+          </div>
+
+          <p id="analyticsUpdated">Waiting for data...</p>
+        </div>
+
+        <div class="analytics-stats-grid">
+          <div class="analytics-stat-card">
+            <span>Pump Runtime</span>
+            <strong id="analyticsPumpRuntime">--</strong>
+            <p id="analyticsRuntimeDescription">Pump operating time today</p>
+          </div>
+
+          <div class="analytics-stat-card">
+            <span>Pump Activations</span>
+            <strong id="analyticsPumpActivations">--</strong>
+            <p>Number of pump starts</p>
+          </div>
+
+          <div class="analytics-stat-card">
+            <span>Average Tank Level</span>
+            <strong id="analyticsAverageTank">--</strong>
+            <p>Average overhead tank level</p>
+          </div>
+
+          <div class="analytics-stat-card">
+            <span>Average Sump Level</span>
+            <strong id="analyticsAverageSump">--</strong>
+            <p>Average underground sump level</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel analytics-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">WATER LEVEL TRENDS</p>
+            <h3>Water Level History</h3>
+          </div>
+          <span class="small-icon">TREND</span>
+        </div>
+
+        <div class="analytics-chart-grid">
+          <div class="analytics-chart-card">
+            <h4 class="analytics-chart-heading">Overhead Tank</h4>
+
+            <label class="chart-colour"
+              >Graph colour
+              <input type="color" data-chart="overheadHistoryChart"
+            /></label>
+
+            <div class="analytics-chart-container">
+              <canvas id="overheadHistoryChart"></canvas>
+
+              <div id="overheadChartEmpty" class="chart-empty-message">
+                No overhead tank readings available yet.
+              </div>
+            </div>
+          </div>
+
+          <div class="analytics-chart-card">
+            <h4 class="analytics-chart-heading">Underground Sump</h4>
+
+            <label class="chart-colour"
+              >Graph colour <input type="color" data-chart="sumpHistoryChart"
+            /></label>
+
+            <div class="analytics-chart-container">
+              <canvas id="sumpHistoryChart"></canvas>
+
+              <div id="sumpChartEmpty" class="chart-empty-message">
+                No sump readings available yet.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="analytics-summary-card">
+          <p id="analyticsSummary">Loading analytics data...</p>
+        </div>
+      </section>
+
+      <section class="panel performance-insights-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">PERFORMANCE ANALYSIS</p>
+            <h3>Performance Insights</h3>
+          </div>
+          <span class="small-icon">INSIGHTS</span>
+        </div>
+
+        <div class="insights-stats-grid">
+          <div class="insight-stat-card">
+            <span>Highest Tank Level</span>
+            <strong id="insightHighestTank">--</strong>
+            <p id="insightHighestTankDate">No data yet</p>
+          </div>
+
+          <div class="insight-stat-card">
+            <span>Lowest Tank Level</span>
+            <strong id="insightLowestTank">--</strong>
+            <p id="insightLowestTankDate">No data yet</p>
+          </div>
+
+          <div class="insight-stat-card">
+            <span>Highest Sump Level</span>
+            <strong id="insightHighestSump">--</strong>
+            <p id="insightHighestSumpDate">No data yet</p>
+          </div>
+
+          <div class="insight-stat-card">
+            <span>Lowest Sump Level</span>
+            <strong id="insightLowestSump">--</strong>
+            <p id="insightLowestSumpDate">No data yet</p>
+          </div>
+
+          <div class="insight-stat-card">
+            <span>Average Pump Starts</span>
+            <strong id="insightAverageStarts">--</strong>
+            <p>Starts per day</p>
+          </div>
+
+          <div class="insight-stat-card">
+            <span>Average Pump Runtime</span>
+            <strong id="insightAverageRun">--</strong>
+            <p>Average session duration</p>
+          </div>
+        </div>
+
+        <div class="automatic-insights">
+          <h4 class="insights-subheading">Automatic Observations</h4>
+
+          <div id="automaticInsightsList" class="automatic-insights-list">
+            <p>Analysing system performance...</p>
+          </div>
+
+          <p id="insightsDataNote" class="insights-footnote">
+            Insights will appear when analytics data is available.
+          </p>
+        </div>
+      </section>
+
+      <section class="panel export-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">DATA MANAGEMENT</p>
+            <h3>Export Analytics Data</h3>
+          </div>
+          <span class="small-icon">EXPORT</span>
+        </div>
+
+        <p>
+          Download your recorded water readings, pump events or a complete
+          performance report as CSV files.
+        </p>
+
+        <div class="export-buttons">
+          <button type="button" id="exportWaterButton" class="export-button">
+            Export Water Readings
+          </button>
+
+          <button type="button" id="exportPumpButton" class="export-button">
+            Export Pump Events
+          </button>
+
+          <button type="button" id="exportReportButton" class="export-button">
+            Export Performance Report
+          </button>
+        </div>
+
+        <p id="exportStatus">Select an export option to download your data.</p>
+      </section>
+
+      <footer class="dashboard-footer">
+        <span>H2O SMART WATER MANAGEMENT SYSTEM</span>
+        <span>Last updated: <strong id="lastUpdated">--</strong></span>
+      </footer>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>

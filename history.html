@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>H2O | Event History</title>
+
+    <link rel="stylesheet" href="style.css" />
+    <script src="theme.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      .pump-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin-top: 20px;
+      }
+
+      .pump-stat-card {
+        padding: 20px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--panel-light);
+        min-width: 0;
+      }
+
+      .pump-stat-card span {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 12px;
+      }
+
+      .pump-stat-card strong {
+        display: block;
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--text);
+      }
+
+      .pump-stat-card small {
+        display: block;
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .pump-latest-card {
+        margin-top: 16px;
+        padding: 20px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--panel-light);
+      }
+
+      .pump-latest-card p {
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .pump-latest-card strong {
+        display: block;
+        margin-top: 8px;
+        font-size: 16px;
+      }
+
+      .history-filter {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin: 18px 0;
+      }
+
+      .history-filter label {
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .history-filter select {
+        min-width: 190px;
+        padding: 11px 14px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: var(--panel-light);
+        color: var(--text);
+        font-family: inherit;
+        outline: none;
+      }
+
+      .history-filter select option {
+        background: var(--panel);
+        color: var(--text);
+      }
+
+      @media (max-width: 650px) {
+        .pump-stats-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="background-glow glow-one"></div>
+    <div class="background-glow glow-two"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">💧</div>
+        <div>
+          <h1>H2O</h1>
+          <p>SMART WATER MANAGEMENT</p>
+        </div>
+      </div>
+    </header>
+
+    <nav class="main-navigation">
+      <a href="index.html" class="nav-link">Dashboard</a>
+      <a href="analytics.html" class="nav-link">Analytics</a>
+      <a href="history.html" class="nav-link active">Event History</a>
+      <a href="calculators.html" class="nav-link">Calculators</a>
+      <a href="system.html" class="nav-link">System</a>
+    </nav>
+
+    <main class="dashboard">
+      <section class="welcome">
+        <div>
+          <p class="eyebrow">SYSTEM ACTIVITY RECORDS</p>
+          <h2>Event History</h2>
+          <p class="subtitle">
+            Review recorded pump activity and water-system events.
+          </p>
+        </div>
+      </section>
+
+      <!-- SYSTEM EVENT LOG -->
+
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">RECORDED ACTIVITY</p>
+            <h3>System Event Log</h3>
+          </div>
+          <span class="small-icon">📋</span>
+        </div>
+
+        <div class="analytics-toolbar">
+          <p>Latest system events</p>
+          <strong id="eventCount">Loading events...</strong>
+          <button
+            type="button"
+            id="clearHistoryButton"
+            class="clear-history-button"
+          >
+            🗑️ Clear History
+          </button>
+        </div>
+
+        <div class="history-filter">
+          <label for="eventFilter">Filter events</label>
+
+          <select id="eventFilter">
+            <option value="all">All Events</option>
+            <option value="pump">Pump Events</option>
+            <option value="on">Pump ON</option>
+            <option value="off">Pump OFF</option>
+            <option value="other">Other System Events</option>
+          </select>
+        </div>
+
+        <div class="event-history-list" id="eventHistoryList">
+          <p>Loading event history...</p>
+        </div>
+      </section>
+
+      <!-- PUMP ACTIVITY -->
+
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">PUMP MONITORING</p>
+            <h3>Pump Activity Records</h3>
+          </div>
+
+          <span class="small-icon">🚰</span>
+        </div>
+
+        <p class="subtitle">
+          Monitor the recorded operating transitions of your water pump.
+        </p>
+
+        <div class="pump-stats-grid">
+          <div class="pump-stat-card">
+            <span>TOTAL PUMP EVENTS</span>
+            <strong id="totalPumpEvents">--</strong>
+            <small>Recorded transitions</small>
+          </div>
+
+          <div class="pump-stat-card">
+            <span>PUMP STARTS</span>
+            <strong id="pumpOnCount">--</strong>
+            <small>Times pump switched ON</small>
+          </div>
+
+          <div class="pump-stat-card">
+            <span>PUMP STOPS</span>
+            <strong id="pumpOffCount">--</strong>
+            <small>Times pump switched OFF</small>
+          </div>
+        </div>
+
+        <div class="pump-latest-card">
+          <span class="eyebrow">MOST RECENT PUMP ACTIVITY</span>
+
+          <strong id="latestPumpActivity"> Waiting for pump records... </strong>
+
+          <p id="latestPumpTime">
+            The latest pump transition will appear here.
+          </p>
+        </div>
+      </section>
+
+      <footer class="dashboard-footer">
+        <span>H2O SMART WATER MANAGEMENT SYSTEM</span>
+        <span>EVENT HISTORY</span>
+      </footer>
+    </main>
+
+    <script src="script.js"></script>
+
+    <script>
+      // --------------------------------
+      // PUMP ACTIVITY STATISTICS
+      // --------------------------------
+
+      const pumpStatsURL =
+        "https://smart-water-level-contro-93b64-default-rtdb.asia-southeast1.firebasedatabase.app/eventHistory.json";
+
+      const totalPumpEvents = document.getElementById("totalPumpEvents");
+
+      const pumpOnCount = document.getElementById("pumpOnCount");
+
+      const pumpOffCount = document.getElementById("pumpOffCount");
+
+      const latestPumpActivity = document.getElementById("latestPumpActivity");
+
+      const latestPumpTime = document.getElementById("latestPumpTime");
+
+      const eventFilter = document.getElementById("eventFilter");
+
+      let currentPumpEvents = [];
+
+      function getPumpEventType(event) {
+        const title = String(event.title || "").toLowerCase();
+
+        if (title.includes("pump") && title.includes("switched on")) {
+          return "on";
+        }
+
+        if (title.includes("pump") && title.includes("switched off")) {
+          return "off";
+        }
+
+        return null;
+      }
+
+      function formatPumpTime(timestamp) {
+        const date = new Date(Number(timestamp));
+
+        if (Number.isNaN(date.getTime())) {
+          return "Time unavailable";
+        }
+
+        return date.toLocaleString([], {
+          dateStyle: "medium",
+          timeStyle: "short",
+        });
+      }
+
+      async function updatePumpStatistics() {
+        try {
+          const response = await fetch(pumpStatsURL, {
+            method: "GET",
+            cache: "no-store",
+          });
+
+          if (!response.ok) {
+            throw new Error("Unable to retrieve pump records.");
+          }
+
+          const data = await response.json();
+
+          const events = Object.values(data || {}).filter(
+            (event) =>
+              event &&
+              typeof event.title === "string" &&
+              Number.isFinite(Number(event.timestamp)),
+          );
+
+          currentPumpEvents = events
+            .map((event) => ({
+              ...event,
+              pumpEventType: getPumpEventType(event),
+            }))
+            .filter((event) => event.pumpEventType !== null)
+            .sort((a, b) => Number(b.timestamp) - Number(a.timestamp));
+
+          const onEvents = currentPumpEvents.filter(
+            (event) => event.pumpEventType === "on",
+          );
+
+          const offEvents = currentPumpEvents.filter(
+            (event) => event.pumpEventType === "off",
+          );
+
+          totalPumpEvents.textContent = currentPumpEvents.length;
+
+          pumpOnCount.textContent = onEvents.length;
+
+          pumpOffCount.textContent = offEvents.length;
+
+          if (currentPumpEvents.length > 0) {
+            const latest = currentPumpEvents[0];
+
+            latestPumpActivity.textContent = latest.title;
+
+            latestPumpTime.textContent = formatPumpTime(latest.timestamp);
+          } else {
+            latestPumpActivity.textContent = "No pump activity recorded";
+
+            latestPumpTime.textContent =
+              "Pump transitions will appear here when recorded.";
+          }
+        } catch (error) {
+          console.error("Pump statistics error:", error);
+
+          totalPumpEvents.textContent = "--";
+          pumpOnCount.textContent = "--";
+          pumpOffCount.textContent = "--";
+
+          latestPumpActivity.textContent = "Unable to load pump records";
+
+          latestPumpTime.textContent = "Please check the Firebase connection.";
+        }
+      }
+
+      // --------------------------------
+      // EVENT FILTER
+      // --------------------------------
+
+      function applyEventFilter() {
+        const filterValue = eventFilter.value;
+
+        const eventItems = document.querySelectorAll(
+          "#eventHistoryList .event-item",
+        );
+
+        eventItems.forEach((item) => {
+          const titleElement = item.querySelector(".event-details strong");
+
+          const title = titleElement
+            ? titleElement.textContent.toLowerCase()
+            : "";
+
+          const isPump = title.includes("pump");
+
+          const isOn = isPump && title.includes("switched on");
+
+          const isOff = isPump && title.includes("switched off");
+
+          let visible = true;
+
+          if (filterValue === "pump") {
+            visible = isPump;
+          } else if (filterValue === "on") {
+            visible = isOn;
+          } else if (filterValue === "off") {
+            visible = isOff;
+          } else if (filterValue === "other") {
+            visible = !isPump;
+          }
+
+          item.style.display = visible ? "" : "none";
+        });
+      }
+
+      eventFilter.addEventListener("change", applyEventFilter);
+
+      // Reapply filter whenever the existing event log refreshes.
+      const eventList = document.getElementById("eventHistoryList");
+
+      const eventObserver = new MutationObserver(() => {
+        applyEventFilter();
+      });
+
+      eventObserver.observe(eventList, {
+        childList: true,
+        subtree: true,
+      });
+
+      // Initial load and automatic refresh.
+      updatePumpStatistics();
+
+      setInterval(updatePumpStatistics, 5000);
+    </script>
+  </body>
+</html>

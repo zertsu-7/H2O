@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>H2O | System Diagnostics</title>
+
+    <link rel="stylesheet" href="style.css" />
+    <script src="theme.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body>
+    <div class="background-glow glow-one"></div>
+    <div class="background-glow glow-two"></div>
+
+    <!-- HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">💧</div>
+        <div>
+          <h1>H2O</h1>
+          <p>SMART WATER MANAGEMENT</p>
+        </div>
+      </div>
+
+      <div class="connection-pill">
+        <span class="status-dot" id="connectionDot"></span>
+        <span id="connectionStatus">Connecting...</span>
+      </div>
+    </header>
+
+    <!-- NAVIGATION -->
+    <nav class="main-navigation">
+      <a href="index.html" class="nav-link">🏠 Home</a>
+      <a href="analytics.html" class="nav-link">📊 Analytics</a>
+      <a href="history.html" class="nav-link">📋 Event History</a>
+      <a href="calculators.html" class="nav-link">📐 Calculators</a>
+      <a href="system.html" class="nav-link active">⚙️ System</a>
+    </nav>
+
+    <main class="dashboard">
+      <!-- WELCOME -->
+      <section class="welcome">
+        <div>
+          <p class="eyebrow">SYSTEM MONITORING</p>
+          <h2>System Diagnostics</h2>
+          <p class="subtitle">
+            Monitor controller connectivity, sensor health and hardware status.
+          </p>
+        </div>
+
+        <div class="live-indicator">
+          <span class="live-dot"></span>
+          LIVE DIAGNOSTICS
+        </div>
+      </section>
+
+      <!-- CONNECTION STATUS -->
+      <section class="panel system-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">NETWORK HEALTH</p>
+            <h3>Connection Status</h3>
+          </div>
+          <span class="small-icon">📡</span>
+        </div>
+
+        <div class="status-grid">
+          <div class="status-item">
+            <div class="status-symbol">📡</div>
+            <div>
+              <span>ESP32 Controller</span>
+              <strong id="diagnosticEspStatus">Checking...</strong>
+              <p id="diagnosticEspDescription" class="subtitle">
+                Checking controller heartbeat.
+              </p>
+            </div>
+          </div>
+
+          <div class="status-item">
+            <div class="status-symbol">☁️</div>
+            <div>
+              <span>Firebase Database</span>
+              <strong id="diagnosticFirebaseStatus">Checking...</strong>
+              <p id="diagnosticFirebaseDescription" class="subtitle">
+                Checking database connection.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SENSOR HEALTH -->
+      <section class="panel system-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">SENSOR MONITORING</p>
+            <h3>Sensor Health</h3>
+          </div>
+          <span class="small-icon">📏</span>
+        </div>
+
+        <div class="status-grid">
+          <div class="status-item">
+            <div class="status-symbol">📏</div>
+            <div>
+              <span>Water Level Sensors</span>
+              <strong id="diagnosticSensorStatus">Checking...</strong>
+              <p id="diagnosticSensorDescription" class="subtitle">
+                Checking sensor readings.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HARDWARE STATUS -->
+      <section class="panel system-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">HARDWARE MONITORING</p>
+            <h3>Hardware Status</h3>
+          </div>
+          <span class="small-icon">⚙️</span>
+        </div>
+
+        <div class="status-grid">
+          <div class="status-item">
+            <div class="status-symbol">🚰</div>
+            <div>
+              <span>Water Pump</span>
+              <strong id="diagnosticPumpStatus">Checking...</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- OVERALL DIAGNOSTICS -->
+      <section class="panel system-panel" id="diagnosticsOverall">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">SYSTEM HEALTH</p>
+            <h3>Overall Diagnostic Report</h3>
+          </div>
+          <span class="small-icon" id="diagnosticsOverallIcon">⏳</span>
+        </div>
+
+        <div class="alert-message">
+          <span class="alert-symbol" id="diagnosticOverallSymbol">ℹ️</span>
+
+          <div>
+            <strong id="diagnosticsOverallStatus">Checking...</strong>
+            <p id="diagnosticsOverallDescription">
+              Gathering system information.
+            </p>
+          </div>
+        </div>
+
+        <div class="panel-footer">
+          <span>Last diagnostic check</span>
+          <strong id="diagnosticLastChecked">--</strong>
+        </div>
+
+        <div class="panel-footer">
+          <span>Last ESP32 heartbeat</span>
+          <strong id="diagnosticLastUpdate">--</strong>
+        </div>
+
+        <p class="subtitle" id="diagnosticLastUpdateDescription">
+          Waiting for system data.
+        </p>
+      </section>
+
+      <!-- FOOTER -->
+      <footer class="dashboard-footer">
+        <span>H2O SMART WATER MANAGEMENT SYSTEM</span>
+        <span>Diagnostics: <strong>LIVE</strong></span>
+      </footer>
+    </main>
+
+    <!-- INDEPENDENT DIAGNOSTICS SCRIPT -->
+    <script>
+      const SYSTEM_FIREBASE_URL =
+        "https://smart-water-level-contro-93b64-default-rtdb.asia-southeast1.firebasedatabase.app/waterSystem.json";
+
+      const HEARTBEAT_TIMEOUT = 15000;
+
+      // Accepts a Unix timestamp in seconds OR milliseconds.
+      function getTimestampMs(value) {
+        const timestamp = Number(value);
+
+        if (!Number.isFinite(timestamp)) return null;
+
+        return timestamp < 100000000000 ? timestamp * 1000 : timestamp;
+      }
+
+      function setDiagnosticStatus(
+        indicatorId,
+        statusId,
+        descriptionId,
+        status,
+        description,
+        condition,
+      ) {
+        const statusElement = document.getElementById(statusId);
+        const descriptionElement = document.getElementById(descriptionId);
+
+        if (statusElement) {
+          statusElement.textContent = status;
+        }
+
+        if (descriptionElement) {
+          descriptionElement.textContent = description;
+        }
+      }
+
+      function setConnection(connected) {
+        document.getElementById("connectionStatus").textContent = connected
+          ? "Connected"
+          : "Disconnected";
+
+        const dot = document.getElementById("connectionDot");
+
+        dot.classList.toggle("online", connected);
+        dot.classList.toggle("offline", !connected);
+      }
+
+      function updateOverall(status, description, icon, condition) {
+        document.getElementById("diagnosticsOverallStatus").textContent =
+          status;
+
+        document.getElementById("diagnosticsOverallDescription").textContent =
+          description;
+
+        document.getElementById("diagnosticsOverallIcon").textContent = icon;
+
+        document.getElementById("diagnosticOverallSymbol").textContent = icon;
+      }
+
+      async function refreshSystemDiagnostics() {
+        document.getElementById("diagnosticLastChecked").textContent =
+          new Date().toLocaleTimeString();
+
+        try {
+          const response = await fetch(SYSTEM_FIREBASE_URL, {
+            method: "GET",
+            cache: "no-store",
+          });
+
+          if (!response.ok) {
+            throw new Error("Firebase HTTP error: " + response.status);
+          }
+
+          const data = await response.json();
+
+          if (!data || typeof data !== "object") {
+            throw new Error("Invalid Firebase data.");
+          }
+
+          setConnection(true);
+
+          setDiagnosticStatus(
+            null,
+            "diagnosticFirebaseStatus",
+            "diagnosticFirebaseDescription",
+            "CONNECTED",
+            "Firebase is responding successfully.",
+            "online",
+          );
+
+          const heartbeat = getTimestampMs(data.lastHeartbeat);
+
+          const heartbeatValid =
+            heartbeat !== null && Number.isFinite(heartbeat) && heartbeat > 0;
+
+          const heartbeatAge = heartbeatValid ? Date.now() - heartbeat : null;
+
+          const espOnline =
+            heartbeatValid &&
+            heartbeatAge >= -5000 &&
+            heartbeatAge <= HEARTBEAT_TIMEOUT;
+
+          if (espOnline) {
+            setDiagnosticStatus(
+              null,
+              "diagnosticEspStatus",
+              "diagnosticEspDescription",
+              "ONLINE",
+              "ESP32 heartbeat received " +
+                Math.floor(Math.max(0, heartbeatAge) / 1000) +
+                " seconds ago.",
+              "online",
+            );
+
+            document.getElementById("diagnosticLastUpdate").textContent =
+              new Date(heartbeat).toLocaleTimeString();
+
+            document.getElementById(
+              "diagnosticLastUpdateDescription",
+            ).textContent = "ESP32 is sending recent heartbeat updates.";
+          } else if (heartbeatValid && heartbeatAge > HEARTBEAT_TIMEOUT) {
+            setDiagnosticStatus(
+              null,
+              "diagnosticEspStatus",
+              "diagnosticEspDescription",
+              "OFFLINE",
+              "Last heartbeat was " +
+                Math.floor(heartbeatAge / 1000) +
+                " seconds ago. No recent update from the ESP32.",
+              "offline",
+            );
+
+            document.getElementById("diagnosticLastUpdate").textContent =
+              new Date(heartbeat).toLocaleTimeString();
+
+            document.getElementById(
+              "diagnosticLastUpdateDescription",
+            ).textContent =
+              "The last heartbeat is older than the allowed timeout.";
+          } else {
+            setDiagnosticStatus(
+              null,
+              "diagnosticEspStatus",
+              "diagnosticEspDescription",
+              "WAITING FOR HEARTBEAT",
+              "No valid ESP32 heartbeat is available in Firebase.",
+              "warning",
+            );
+
+            document.getElementById("diagnosticLastUpdate").textContent =
+              "NOT AVAILABLE";
+
+            document.getElementById(
+              "diagnosticLastUpdateDescription",
+            ).textContent = "The ESP32 must send lastHeartbeat to Firebase.";
+          }
+
+          const overhead = Number(data.overheadLevel);
+          const sump = Number(data.sumpLevel);
+
+          const validLevels =
+            Number.isFinite(overhead) &&
+            Number.isFinite(sump) &&
+            overhead >= 0 &&
+            overhead <= 100 &&
+            sump >= 0 &&
+            sump <= 100;
+
+          const sensorsOkay =
+            espOnline && data.sensorStatus === "OK" && validLevels;
+
+          if (sensorsOkay) {
+            setDiagnosticStatus(
+              null,
+              "diagnosticSensorStatus",
+              "diagnosticSensorDescription",
+              "HEALTHY",
+              "Both water-level sensors are reporting valid readings.",
+              "online",
+            );
+          } else if (!validLevels || data.sensorStatus !== "OK") {
+            setDiagnosticStatus(
+              null,
+              "diagnosticSensorStatus",
+              "diagnosticSensorDescription",
+              "CHECK SENSORS",
+              "Sensor status or water-level readings indicate a possible issue.",
+              "warning",
+            );
+          } else {
+            setDiagnosticStatus(
+              null,
+              "diagnosticSensorStatus",
+              "diagnosticSensorDescription",
+              "UNVERIFIED",
+              "Sensor readings are present, but the ESP32 heartbeat is not verified.",
+              "warning",
+            );
+          }
+
+          document.getElementById("diagnosticPumpStatus").textContent =
+            data.pumpStatus === true
+              ? "PUMP ON"
+              : data.pumpStatus === false
+                ? "PUMP OFF"
+                : "UNKNOWN";
+
+          if (!espOnline) {
+            updateOverall(
+              "WAITING FOR HEARTBEAT",
+              "Firebase is connected, but a recent ESP32 heartbeat has not been received.",
+              "⏳",
+              "warning",
+            );
+          } else if (!sensorsOkay) {
+            updateOverall(
+              "WARNING",
+              "The controller is online, but one or more sensor readings need attention.",
+              "⚠️",
+              "warning",
+            );
+          } else {
+            updateOverall(
+              "HEALTHY",
+              "ESP32 is online, Firebase is connected, and both sensors are reporting normally.",
+              "✅",
+              "online",
+            );
+          }
+        } catch (error) {
+          console.error("System diagnostics error:", error);
+
+          setConnection(false);
+
+          setDiagnosticStatus(
+            null,
+            "diagnosticFirebaseStatus",
+            "diagnosticFirebaseDescription",
+            "DISCONNECTED",
+            "Unable to retrieve live data from Firebase.",
+            "offline",
+          );
+
+          setDiagnosticStatus(
+            null,
+            "diagnosticEspStatus",
+            "diagnosticEspDescription",
+            "UNVERIFIED",
+            "Controller status cannot be verified without Firebase data.",
+            "warning",
+          );
+
+          setDiagnosticStatus(
+            null,
+            "diagnosticSensorStatus",
+            "diagnosticSensorDescription",
+            "UNAVAILABLE",
+            "Sensor condition cannot be verified without live data.",
+            "warning",
+          );
+
+          document.getElementById("diagnosticPumpStatus").textContent =
+            "UNAVAILABLE";
+
+          document.getElementById("diagnosticLastUpdate").textContent =
+            "NO CONNECTION";
+
+          document.getElementById(
+            "diagnosticLastUpdateDescription",
+          ).textContent = "Waiting for a successful Firebase response.";
+
+          updateOverall(
+            "CONNECTION LOST",
+            "The website cannot currently communicate with Firebase.",
+            "🔌",
+            "offline",
+          );
+        }
+      }
+
+      refreshSystemDiagnostics();
+      setInterval(refreshSystemDiagnostics, 2000);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>H2O | Engineering Calculators</title>
+
+    <link rel="stylesheet" href="style.css" />
+    <script src="theme.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body>
+    <div class="background-glow glow-one"></div>
+    <div class="background-glow glow-two"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">H</div>
+        <div>
+          <h1>H2O</h1>
+          <p>SMART WATER MONITORING</p>
+        </div>
+      </div>
+
+      <div class="connection-pill">
+        <span class="status-dot online"></span>
+        Engineering Tools
+      </div>
+    </header>
+
+    <nav class="main-navigation">
+      <a href="index.html" class="nav-link">Dashboard</a>
+      <a href="analytics.html" class="nav-link">Analytics</a>
+      <a href="history.html" class="nav-link">Event History</a>
+      <a href="system.html" class="nav-link">System</a>
+      <a href="calculators.html" class="nav-link active">Calculators</a>
+    </nav>
+
+    <main class="dashboard">
+      <section class="welcome">
+        <div>
+          <p class="eyebrow">ENGINEERING TOOLS</p>
+          <h2>Engineering Calculators</h2>
+          <p class="subtitle">
+            Calculate tank dimensions, cross-sectional areas and water flow
+            rates.
+          </p>
+        </div>
+      </section>
+
+      <section class="panel engineering-calculators-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">WATER SYSTEM CALCULATIONS</p>
+            <h3>Tank Area Calculators</h3>
+          </div>
+          <div class="small-icon">AREA</div>
+        </div>
+
+        <p class="subtitle">
+          Calculate the cross-sectional area of rectangular and circular water
+          tanks.
+        </p>
+
+        <div class="calculator-grid">
+          <div class="calculator-card">
+            <div class="calculator-card-heading">
+              <div class="calculator-icon">R</div>
+              <div>
+                <h4>Rectangular Tank</h4>
+                <p>Cross-sectional area calculation</p>
+              </div>
+            </div>
+
+            <div class="calculator-input-group">
+              <label for="rectLength">Length (m)</label>
+              <input
+                type="number"
+                id="rectLength"
+                min="0"
+                step="any"
+                placeholder="Enter length"
+              />
+            </div>
+
+            <div class="calculator-input-group">
+              <label for="rectWidth">Width (m)</label>
+              <input
+                type="number"
+                id="rectWidth"
+                min="0"
+                step="any"
+                placeholder="Enter width"
+              />
+            </div>
+
+            <div class="calculator-formula">
+              <span>FORMULA</span>
+              <strong>Area = Length × Width</strong>
+            </div>
+
+            <div class="calculator-result">
+              <span>CROSS-SECTIONAL AREA</span>
+              <strong id="rectAreaResult">0.00 m²</strong>
+              <p id="rectAreaDetails">Enter the tank dimensions.</p>
+            </div>
+
+            <p class="calculator-status" id="rectCalculatorStatus"></p>
+          </div>
+
+          <div class="calculator-card">
+            <div class="calculator-card-heading">
+              <div class="calculator-icon">C</div>
+              <div>
+                <h4>Circular Tank</h4>
+                <p>Cross-sectional area calculation</p>
+              </div>
+            </div>
+
+            <div class="calculator-input-group">
+              <label for="circularDiameter">Diameter (m)</label>
+              <input
+                type="number"
+                id="circularDiameter"
+                min="0"
+                step="any"
+                placeholder="Enter diameter"
+              />
+            </div>
+
+            <div class="calculator-formula">
+              <span>FORMULA</span>
+              <strong>Area = π × r²</strong>
+            </div>
+
+            <div class="calculator-result">
+              <span>CROSS-SECTIONAL AREA</span>
+              <strong id="circularAreaResult">0.00 m²</strong>
+              <p id="circularAreaDetails">Enter the tank diameter.</p>
+            </div>
+
+            <p class="calculator-status" id="circularCalculatorStatus"></p>
+          </div>
+        </div>
+
+        <div class="flow-rate-calculator">
+          <div class="insights-subheading">
+            <div>
+              <p class="eyebrow">FLUID MECHANICS</p>
+              <h4>Water Flow Rate Estimator</h4>
+            </div>
+            <div class="calculator-icon">Q</div>
+          </div>
+
+          <p class="subtitle">
+            Estimate the volumetric flow rate using the pipe cross-sectional
+            area and average water velocity.
+          </p>
+
+          <div class="flow-input-grid">
+            <div class="calculator-input-group">
+              <label for="pipeDiameter">Pipe Diameter (mm)</label>
+              <input
+                type="number"
+                id="pipeDiameter"
+                min="0"
+                step="any"
+                placeholder="e.g. 25"
+              />
+            </div>
+
+            <div class="calculator-input-group">
+              <label for="waterVelocity">Water Velocity (m/s)</label>
+              <input
+                type="number"
+                id="waterVelocity"
+                min="0"
+                step="any"
+                placeholder="e.g. 1.5"
+              />
+            </div>
+
+            <div class="calculator-input-group">
+              <label for="flowUnit">Flow Rate Unit</label>
+              <select id="flowUnit">
+                <option value="lpm">Litres per minute (L/min)</option>
+                <option value="m3s">Cubic metres per second (m³/s)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="calculator-formula">
+            <span>FORMULA</span>
+            <strong>Q = A × V = (π × d² / 4) × V</strong>
+          </div>
+
+          <div class="calculator-result flow-rate-result">
+            <span>CALCULATED FLOW RATE</span>
+            <strong id="flowRateResult">0.00 L/min</strong>
+            <p id="flowRateM3Result">0.000000 m³/s</p>
+          </div>
+
+          <p class="calculator-status" id="flowCalculatorStatus">
+            Enter the pipe diameter and water velocity.
+          </p>
+        </div>
+
+        <div class="calculator-information">
+          <span>i</span>
+          <p>
+            These calculators provide theoretical estimates. Actual water flow
+            may vary due to pipe friction, bends, fittings, pressure losses and
+            other system conditions.
+          </p>
+        </div>
+      </section>
+
+      <footer class="dashboard-footer">
+        <span>H2O SMART WATER MONITORING SYSTEM</span>
+        <strong>ENGINEERING CALCULATORS</strong>
+      </footer>
+    </main>
+
+    <script src="calculators.js"></script>
+  </body>
+</html>
